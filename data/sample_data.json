@@ -1,0 +1,48 @@
+{
+  "game": "CryptoArena",
+  "patch_version": "3.2.1",
+  "patch_date": "2026-05-20",
+  "patch_notes": [
+    {
+      "category": "hero_balance",
+      "changes": [
+        {"hero": "ShadowBlade", "stat": "attack_damage", "change": "+15%", "context": "Underperforming in ranked play"},
+        {"hero": "IronGuard", "stat": "armor", "change": "-10%", "context": "Dominant in tournament meta"},
+        {"hero": "ArcMage", "stat": "mana_cost", "change": "-20%", "context": "Low pick rate despite high skill ceiling"},
+        {"hero": "VoidWalker", "stat": "cooldown_reduction", "change": "+5s on ultimate", "context": "Too oppressive in team fights"}
+      ]
+    },
+    {
+      "category": "economy",
+      "changes": [
+        {"item": "Dragon Sword NFT", "change": "crafting cost reduced 30%", "context": "Accessibility improvement"},
+        {"item": "Phoenix Shield", "change": "drop rate increased 2x", "context": "Supply normalization"},
+        {"item": "Staking Rewards", "change": "APY reduced from 12% to 8%", "context": "Sustainability adjustment"},
+        {"item": "Tournament Prize Pool", "change": "increased 50%", "context": "Competitive incentive"}
+      ]
+    },
+    {
+      "category": "gameplay",
+      "changes": [
+        {"feature": "Ranked Mode", "change": "New tier system with NFT badges", "context": "Retention mechanic"},
+        {"feature": "Guild Wars", "change": "5v5 mode added", "context": "Social engagement"},
+        {"feature": "Loot Boxes", "change": "Replaced with deterministic crafting", "context": "Regulatory compliance"}
+      ]
+    }
+  ],
+  "current_meta": {
+    "top_heroes": ["IronGuard", "VoidWalker", "StormArcher"],
+    "top_strategies": ["Tank-heavy compositions", "Ultimate-chain combos"],
+    "market_trends": {
+      "Dragon Sword NFT": {"floor_price": 2.3, "currency": "ETH", "trend": "rising"},
+      "Phoenix Shield": {"floor_price": 0.8, "currency": "ETH", "trend": "stable"},
+      "Hero Skins Collection": {"floor_price": 0.15, "currency": "ETH", "trend": "declining"}
+    }
+  },
+  "player_data": {
+    "total_active": 145000,
+    "ranked_players": 52000,
+    "guild_count": 3200,
+    "avg_session_minutes": 42
+  }
+}

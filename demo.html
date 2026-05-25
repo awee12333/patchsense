@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PatchSense - GameFi Patch Intelligence</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0f1729;
+            --bg-secondary: #1a2342;
+            --bg-card: #1e2a4a;
+            --accent: #7c3aed;
+            --accent-light: #a78bfa;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #2d3a5c;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo span { color: var(--text-secondary); font-size: 0.85rem; }
+        .badge {
+            background: var(--accent);
+            color: white;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* KPI Row */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+        .kpi-card .label { color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .kpi-card .value { font-size: 1.75rem; font-weight: 700; margin: 0.25rem 0; }
+        .kpi-card .change { font-size: 0.8rem; }
+        .kpi-card .change.up { color: var(--success); }
+        .kpi-card .change.down { color: var(--danger); }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        .card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Pipeline */
+        .pipeline-stage {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+        }
+        .pipeline-stage.parallel {
+            border-left-color: var(--warning);
+        }
+        .pipeline-stage .status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+        .pipeline-stage .name { font-weight: 500; flex: 1; }
+        .pipeline-stage .model {
+            font-size: 0.75rem;
+            color: var(--accent-light);
+            background: rgba(124, 58, 237, 0.15);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+        .pipeline-stage .tokens { font-size: 0.75rem; color: var(--text-secondary); }
+
+        /* Winners Table */
+        .winners-table { width: 100%; border-collapse: collapse; }
+        .winners-table th {
+            text-align: left;
+            padding: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+        .winners-table td {
+            padding: 0.75rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        .winners-table .entity { font-weight: 600; }
+        .winners-table .prob {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Predictions */
+        .prediction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .prediction-item:last-child { border-bottom: none; }
+        .tier-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+        .tier-S { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .tier-A { background: linear-gradient(135deg, var(--accent), #6d28d9); }
+        .tier-B { background: linear-gradient(135deg, #64748b, #475569); }
+        .confidence-bar {
+            width: 60px;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .confidence-bar .fill {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--accent);
+        }
+
+        /* Recommendations */
+        .rec-item {
+            padding: 0.6rem 0.75rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+        .rec-item .tag {
+            font-weight: 700;
+            margin-right: 0.5rem;
+        }
+        .rec-item .tag.buy { color: var(--success); }
+        .rec-item .tag.sell { color: var(--danger); }
+        .rec-item .tag.play { color: var(--accent-light); }
+        .rec-item .tag.guild { color: var(--warning); }
+        .rec-item .tag.watch { color: var(--text-secondary); }
+
+        /* Token Usage */
+        .token-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.4rem 0;
+            font-size: 0.85rem;
+        }
+        .token-row .agent-name { color: var(--text-secondary); }
+        .token-row .token-count { font-weight: 600; color: var(--accent-light); }
+        .token-total {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem 0 1rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+        }
+        .footer a { color: var(--accent-light); text-decoration: none; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
+            .main-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🎮</div>
+                <div>
+                    <h1>PatchSense</h1>
+                    <span>GameFi Patch Intelligence</span>
+                </div>
+            </div>
+            <div style="display:flex;gap:0.75rem;align-items:center;">
+                <span class="badge">v3.2.1 Analysis</span>
+                <span class="badge" style="background:var(--success);">5 Agents Active</span>
+            </div>
+        </header>
+
+        <!-- KPIs -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="label">Meta Disruption</div>
+                <div class="value">7.2<span style="font-size:0.9rem;color:var(--text-secondary)">/10</span></div>
+                <div class="change up">↑ High impact patch</div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">Heroes Affected</div>
+                <div class="value">4</div>
+                <div class="change">2 buffs, 2 nerfs</div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">Economy Changes</div>
+                <div class="value">4</div>
+                <div class="change down">↓ Staking APY reduced</div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">Total Tokens Used</div>
+                <div class="value">8,798</div>
+                <div class="change">5 agents • 4 stages</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Agent Pipeline -->
+                <div class="card" style="margin-bottom:1.5rem;">
+                    <h2>🤖 Agent Pipeline</h2>
+                    <div class="pipeline-stage">
+                        <div class="status"></div>
+                        <div class="name">Patch Parser</div>
+                        <div class="model">deterministic</div>
+                        <div class="tokens">0 tokens</div>
+                    </div>
+                    <div class="pipeline-stage parallel">
+                        <div class="status"></div>
+                        <div class="name">Meta Predictor</div>
+                        <div class="model">mimo-v2.5</div>
+                        <div class="tokens">1,847 tokens</div>
+                    </div>
+                    <div class="pipeline-stage parallel">
+                        <div class="status"></div>
+                        <div class="name">Impact Scorer</div>
+                        <div class="model">mimo-v2.5</div>
+                        <div class="tokens">2,103 tokens</div>
+                    </div>
+                    <div class="pipeline-stage">
+                        <div class="status"></div>
+                        <div class="name">Winner Picker</div>
+                        <div class="model">mimo-v2.5pro</div>
+                        <div class="tokens">3,256 tokens</div>
+                    </div>
+                    <div class="pipeline-stage">
+                        <div class="status"></div>
+                        <div class="name">Patch Reporter</div>
+                        <div class="model">mimo-v2.5</div>
+                        <div class="tokens">1,592 tokens</div>
+                    </div>
+                    <p style="margin-top:0.75rem;font-size:0.8rem;color:var(--text-secondary);">
+                        ⚡ Stages 2-3 run in parallel via asyncio.gather() for optimal throughput
+                    </p>
+                </div>
+
+                <!-- Winners -->
+                <div class="card" style="margin-bottom:1.5rem;">
+                    <h2>🏆 Patch Winners</h2>
+                    <table class="winners-table">
+                        <thead>
+                            <tr><th>Entity</th><th>Type</th><th>Win Prob</th><th>Reasoning</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="entity">ShadowBlade</td>
+                                <td>Hero</td>
+                                <td class="prob">82%</td>
+                                <td style="font-size:0.8rem;color:var(--text-secondary)">+15% AD creates breakout S-tier potential</td>
+                            </tr>
+                            <tr>
+                                <td class="entity">ArcMage</td>
+                                <td>Hero</td>
+                                <td class="prob">76%</td>
+                                <td style="font-size:0.8rem;color:var(--text-secondary)">Mana reduction opens high-skill hero to all</td>
+                            </tr>
+                            <tr>
+                                <td class="entity">Dragon Sword NFT</td>
+                                <td>Item</td>
+                                <td class="prob">71%</td>
+                                <td style="font-size:0.8rem;color:var(--text-secondary)">Cost reduction + meta buff = strong buy</td>
+                            </tr>
+                            <tr>
+                                <td class="entity">Guild Wars 5v5</td>
+                                <td>Strategy</td>
+                                <td class="prob">68%</td>
+                                <td style="font-size:0.8rem;color:var(--text-secondary)">First-mover advantage for organized guilds</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="card">
+                    <h2>💡 Recommendations</h2>
+                    <div class="rec-item"><span class="tag buy">BUY</span>ShadowBlade skins and Dragon Sword NFTs before meta settles</div>
+                    <div class="rec-item"><span class="tag sell">SELL</span>VoidWalker related assets and reduce staking positions</div>
+                    <div class="rec-item"><span class="tag play">PLAY</span>Invest time in ArcMage mastery for ranked climbing</div>
+                    <div class="rec-item"><span class="tag guild">GUILD</span>Register for Guild Wars 5v5 early for first-mover advantage</div>
+                    <div class="rec-item"><span class="tag watch">WATCH</span>Phoenix Shield supply increase may create short-term dip then recovery</div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- Meta Predictions -->
+                <div class="card" style="margin-bottom:1.5rem;">
+                    <h2>📈 Meta Predictions</h2>
+                    <div class="prediction-item">
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <div class="tier-badge tier-S">S</div>
+                            <span>ShadowBlade</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <div class="confidence-bar"><div class="fill" style="width:85%"></div></div>
+                            <span style="font-size:0.75rem;color:var(--text-secondary)">85%</span>
+                        </div>
+                    </div>
+                    <div class="prediction-item">
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <div class="tier-badge tier-A">A</div>
+                            <span>ArcMage</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <div class="confidence-bar"><div class="fill" style="width:72%"></div></div>
+                            <span style="font-size:0.75rem;color:var(--text-secondary)">72%</span>
+                        </div>
+                    </div>
+                    <div class="prediction-item">
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <div class="tier-badge tier-B">B</div>
+                            <span>IronGuard</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <div class="confidence-bar"><div class="fill" style="width:78%"></div></div>
+                            <span style="font-size:0.75rem;color:var(--text-secondary)">78%</span>
+                        </div>
+                    </div>
+                    <div class="prediction-item">
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <div class="tier-badge tier-B">B</div>
+                            <span>VoidWalker</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <div class="confidence-bar"><div class="fill" style="width:78%"></div></div>
+                            <span style="font-size:0.75rem;color:var(--text-secondary)">78%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Token Usage -->
+                <div class="card" style="margin-bottom:1.5rem;">
+                    <h2>⚡ Token Usage</h2>
+                    <div class="token-row">
+                        <span class="agent-name">Patch Parser</span>
+                        <span class="token-count">0</span>
+                    </div>
+                    <div class="token-row">
+                        <span class="agent-name">Meta Predictor</span>
+                        <span class="token-count">1,847</span>
+                    </div>
+                    <div class="token-row">
+                        <span class="agent-name">Impact Scorer</span>
+                        <span class="token-count">2,103</span>
+                    </div>
+                    <div class="token-row">
+                        <span class="agent-name">Winner Picker</span>
+                        <span class="token-count">3,256</span>
+                    </div>
+                    <div class="token-row">
+                        <span class="agent-name">Patch Reporter</span>
+                        <span class="token-count">1,592</span>
+                    </div>
+                    <div class="token-total">
+                        <span>Total</span>
+                        <span style="color:var(--accent-light)">8,798 tokens</span>
+                    </div>
+                </div>
+
+                <!-- Key Insights -->
+                <div class="card">
+                    <h2>🔑 Key Insights</h2>
+                    <ul style="list-style:none;padding:0;">
+                        <li style="padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;">
+                            🗡️ ShadowBlade +15% AD creates new S-tier assassin threat
+                        </li>
+                        <li style="padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;">
+                            🧙 ArcMage mana reduction opens hero to broader playerbase
+                        </li>
+                        <li style="padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;">
+                            ⚔️ Dragon Sword NFT cost reduction = strong buy signal
+                        </li>
+                        <li style="padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;">
+                            📉 Staking APY 12%→8% may trigger capital flight
+                        </li>
+                        <li style="padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;">
+                            ⚔️ Guild Wars 5v5 creates new competitive vertical
+                        </li>
+                        <li style="padding:0.4rem 0;font-size:0.85rem;">
+                            🎲 Deterministic crafting signals regulatory awareness
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>PatchSense v1.0.0 — Multi-Agent GameFi Intelligence powered by <a href="#">MiMo API</a></p>
+            <p style="margin-top:0.5rem;">5 agents • 4 pipeline stages • asyncio.gather() parallel execution • ~6M tokens/day capacity</p>
+        </footer>
+    </div>
+</body>
+</html>
